@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>JC's CAFE - Tea</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+      .cart-item-image {
+        max-height: 150px;
+        object-fit: cover;
+      }
+      .quantity-btn {
+        width: 35px;
+        height: 35px;
+      }
+      .card-img-top {
+        height: 250px;
+        object-fit: cover;
+      }
+      
+      /* Notification Styles */
+      .notification-container {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        z-index: 1050;
+        max-width: 350px;
+      }
+      
+      .notification {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        margin-bottom: 10px;
+        padding: 15px;
+        border-left: 4px solid #28a745;
+        animation: slideIn 0.3s ease-out;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      
+      .notification-success {
+        border-left-color: #28a745;
+      }
+      
+      .notification-warning {
+        border-left-color: #ffc107;
+      }
+      
+      .notification-info {
+        border-left-color: #17a2b8;
+      }
+      
+      .notification-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      
+      .notification-icon {
+        font-size: 1.5rem;
+        flex-shrink: 0;
+      }
+      
+      .notification-content {
+        flex-grow: 1;
+      }
+      
+      .notification-close {
+        background: none;
+        border: none;
+        font-size: 1.2rem;
+        cursor: pointer;
+        opacity: 0.7;
+        flex-shrink: 0;
+      }
+      
+      .notification-close:hover {
+        opacity: 1;
+      }
+      
+      .notification-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-top: 5px;
+      }
+      
+      .btn-notification {
+        padding: 4px 12px;
+        font-size: 0.875rem;
+      }
+      
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+      
+      @keyframes slideOut {
+        from {
+          transform: translateX(0);
+          opacity: 1;
+        }
+        to {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+      }
+      
+      .notification.hiding {
+        animation: slideOut 0.3s ease-in forwards;
+      }
+      
+      /* Pulse animation for cart button */
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      
+      .pulse {
+        animation: pulse 0.5s ease-in-out;
+      }
+    </style>
+  </head>
+  <body class="bg-light">
+
+    <!-- Notification Container -->
+    <div class="notification-container" id="notification-container"></div>
+
+    <!-- Navbar -->
+    <section>
+      <nav class="navbar navbar-expand-lg bg-info bg-gradient">
+        <div class="container-fluid">
+          <a class="navbar-brand fw-bold" href="index.html">
+            <img src="Images/d3c9c6fa-2291-486e-aebf-2f19489fb64e-removebg-preview (1).png" alt="Logo" width="60" height="50" class="d-inline-block align-text-middle">
+            JC's CAFE
+          </a>
+          
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+              <li class="nav-item">
+                <a class="nav-link" href="index.html"><i class="bi bi-house-fill"></i> Home</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="aboutus.html"><i class="bi bi-exclamation-circle-fill"></i> About us</a>
+              </li>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle active" href="#" role="button" data-bs-toggle="dropdown">
+                  <i class="bi bi-bag-fill"></i> Products
+                </a>
+                <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="coffee.html">Hot Coffee</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item active" href="tea.html">Tea</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item" href="milktea.html">Milktea</a></li>
+                </ul>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="cart.html"><i class="bi bi-cart4"></i> Cart <span id="cart-count" class="badge bg-danger rounded-pill">0</span></a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" aria-current="page" href="contactus.html">
+                  <i class="bi bi-telephone-forward-fill"></i></i>Contact Us</a>
+              </li>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                  <i class="bi bi-box-arrow-in-right"></i> Login/Register
+                </a>
+                <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="login.html">Login</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item" href="register.html">Register</a></li>
+                </ul>
+              </li>
+            </ul>
+            <form class="d-flex" role="search">
+              <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
+              <button class="btn btn-outline-success" type="submit">Search</button>
+            </form>
+          </div>
+        </div>
+      </nav>
+    </section>
+
+    <!-- Hero Section -->
+    <section>
+      <div class="bg-warning bg-opacity-10 py-5">
+        <div class="container text-center">
+          <h1 class="display-4 fw-bold text-dark">Welcome to JC's CAFE</h1>
+          <p class="lead text-dark">Experience the finest tea blends from around the world</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Products Section -->
+    <section class="container my-5">
+      <h2 class="text-center mb-5 text-dark fw-bold">Our Premium Tea Selection</h2>
+      
+      <div class="row row-cols-1 row-cols-md-3 g-4">
+        <!-- Product 1 -->
+        <div class="col">
+          <div class="card h-100 d-flex flex-column shadow-sm">
+            <img src="Images/tea3.png" class="card-img-top" alt="Our Tea">
+            <div class="card-body">
+              <h5 class="card-title">Our Tea</h5>
+              <p class="card-text flex-grow-1">A premium blend of aromatic tea leaves with delicate flavors and soothing aroma.</p>
+              <p class="text-success fw-bold fs-5">PhP 150.00</p>
+            </div>
+            <button class="btn btn-warning m-3 fw-bold" onclick="addToCart(13, 'Our Tea', 150.00, 'Images/tea3.png')">Add to Cart</button>
+            <div class="card-footer bg-transparent">
+              <small class="text-body-secondary">Premium Blend</small>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Product 2 -->
+        <div class="col">
+          <div class="card h-100 d-flex flex-column shadow-sm">
+            <img src="Images/tea1.jfif" class="card-img-top" alt="Your Tea">
+            <div class="card-body">
+              <h5 class="card-title">Your Tea</h5>
+              <p class="card-text flex-grow-1">A refreshing herbal infusion with natural ingredients and health benefits.</p>
+              <p class="text-success fw-bold fs-5">PhP 120.00</p>
+            </div>
+            <button class="btn btn-warning m-3 fw-bold" onclick="addToCart(14, 'Your Tea', 120.00, 'Images/tea1.jfif')">Add to Cart</button>
+            <div class="card-footer bg-transparent">
+              <small class="text-body-secondary">Herbal Infusion</small>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Product 3 -->
+        <div class="col">
+          <div class="card h-100 d-flex flex-column shadow-sm">
+            <img src="Images/tea2.png" class="card-img-top" alt="My Tea">
+            <div class="card-body">
+              <h5 class="card-title">My Tea</h5>
+              <p class="card-text flex-grow-1">A special house blend with unique flavors and aromatic notes for tea enthusiasts.</p>
+              <p class="text-success fw-bold fs-5">PhP 160.00</p>
+            </div>
+            <button class="btn btn-warning m-3 fw-bold" onclick="addToCart(15, 'My Tea', 160.00, 'Images/tea2.png')">Add to Cart</button>
+            <div class="card-footer bg-transparent">
+              <small class="text-body-secondary">House Special</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Tea Products -->
+      <div class="row row-cols-1 row-cols-md-3 g-4 mt-3">
+        <!-- Product 4 -->
+        <div class="col">
+          <div class="card h-100 d-flex flex-column shadow-sm">
+            <img src="Images/tea3.png" class="card-img-top" alt="Green Tea">
+            <div class="card-body">
+              <h5 class="card-title">Green Tea</h5>
+              <p class="card-text flex-grow-1">Fresh green tea leaves with antioxidant properties and delicate flavor profile.</p>
+              <p class="text-success fw-bold fs-5">PhP 140.00</p>
+            </div>
+            <button class="btn btn-warning m-3 fw-bold" onclick="addToCart(16, 'Green Tea', 140.00, 'Images/tea3.png')">Add to Cart</button>
+            <div class="card-footer bg-transparent">
+              <small class="text-body-secondary">Antioxidant Rich</small>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Product 5 -->
+        <div class="col">
+          <div class="card h-100 d-flex flex-column shadow-sm">
+            <img src="Images/tea1.jfif" class="card-img-top" alt="Earl Grey">
+            <div class="card-body">
+              <h5 class="card-title">Earl Grey</h5>
+              <p class="card-text flex-grow-1">Classic black tea infused with bergamot oil for a distinctive citrus aroma.</p>
+              <p class="text-success fw-bold fs-5">PhP 155.00</p>
+            </div>
+            <button class="btn btn-warning m-3 fw-bold" onclick="addToCart(17, 'Earl Grey', 155.00, 'Images/tea1.jfif')">Add to Cart</button>
+            <div class="card-footer bg-transparent">
+              <small class="text-body-secondary">Bergamot Infused</small>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Product 6 -->
+        <div class="col">
+          <div class="card h-100 d-flex flex-column shadow-sm">
+            <img src="Images/tea2.png" class="card-img-top" alt="Chamomile Tea">
+            <div class="card-body">
+              <h5 class="card-title">Chamomile Tea</h5>
+              <p class="card-text flex-grow-1">Soothing herbal tea perfect for relaxation and promoting restful sleep.</p>
+              <p class="text-success fw-bold fs-5">PhP 130.00</p>
+            </div>
+            <button class="btn btn-warning m-3 fw-bold" onclick="addToCart(18, 'Chamomile Tea', 130.00, 'Images/tea2.png')">Add to Cart</button>
+            <div class="card-footer bg-transparent">
+              <small class="text-body-secondary">Relaxing Blend</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-white text-center text-lg-start bg-primary mt-5">
+      <div class="container p-4">
+        <div class="row mt-4">
+          <div class="col-lg-4 col-md-12 mb-4 mb-md-0">
+            <h5 class="text-uppercase mb-4">About JC's CAFE</h5>
+            <p>
+              At JC's CAFE, we serve the finest tea blends sourced from around the world. 
+              Our passion is to deliver the perfect cup every time.
+            </p>
+            <p>
+              We believe in sustainable sourcing and supporting local 
+              communities while providing exceptional service to our customers.
+            </p>
+            <div class="mt-4">
+              <!-- Facebook -->
+              <a href="https://facebook.com/JCscafe" target="_blank" 
+                 class="btn btn-light btn-lg m-1" title="Follow us on Facebook">
+                <i class="bi bi-facebook"></i>
+              </a>
+
+              <!-- Twitter -->
+              <a href="https://twitter.com/JCscafe" target="_blank" 
+                 class="btn btn-light btn-lg m-1" title="Follow us on Twitter">
+                <i class="bi bi-twitter"></i>
+              </a>
+
+              <!-- Instagram -->
+              <a href="https://instagram.com/JCscafe" target="_blank" 
+                 class="btn btn-light btn-lg m-1" title="Follow us on Instagram">
+                <i class="bi bi-instagram"></i>
+              </a>
+            </div>
+          </div>
+          
+          <div class="col-lg-4 col-md-6 mb-4 mb-md-0">
+            <h5 class="text-uppercase mb-4 pb-1">Find what you need</h5>
+            <div class="mb-4">
+              <input type="text" class="form-control form-control-lg" placeholder="Search products...">
+            </div>
+            <ul class="list-unstyled">
+              <li class="mb-3">
+                <i class="bi bi-geo-alt-fill"></i> Eyeb, Bontoc, Mt. Province
+              </li>
+              <li class="mb-3">
+                <i class="bi bi-envelope-fill"></i> jcscafe@gmail.com
+              </li>
+              <li class="mb-3">
+                <i class="bi bi-phone-fill"></i> +63 912 345 6789
+              </li>
+            </ul>
+          </div>
+          
+          <div class="col-lg-4 col-md-6 mb-4 mb-md-0">
+            <h5 class="text-uppercase mb-4">Opening hours</h5>
+            <table class="table text-white text-center">
+              <tbody>
+                <tr>
+                  <td>Mon - Thu:</td>
+                  <td>8am - 9pm</td>
+                </tr>
+                <tr>
+                  <td>Fri - Sat:</td>
+                  <td>8am - 1am</td>
+                </tr>
+                <tr>
+                  <td>Sunday:</td>
+                  <td>9am - 10pm</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      
+      <div class="text-center p-3 bg-dark">
+        © 2025 JC's Café. All Rights Reserved.
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+      // Cart functionality
+      document.addEventListener('DOMContentLoaded', function() {
+        // Initialize cart if it doesn't exist
+        if (!localStorage.getItem('cart')) {
+          localStorage.setItem('cart', JSON.stringify([]));
+        }
+        
+        // Update cart display
+        updateCartDisplay();
+        
+        // Function to update cart display
+        function updateCartDisplay() {
+          const cart = JSON.parse(localStorage.getItem('cart'));
+          const cartCount = document.getElementById('cart-count');
+          
+          // Update cart count in navbar
+          cartCount.textContent = cart.reduce((total, item) => total + item.quantity, 0);
+        }
+        
+        // Function to add item to cart
+        window.addToCart = function(productId, productName, productPrice, productImage) {
+          const cart = JSON.parse(localStorage.getItem('cart'));
+          
+          // Check if item already exists in cart
+          const existingItemIndex = cart.findIndex(item => item.id === productId);
+          
+          if (existingItemIndex !== -1) {
+            // Update quantity if item exists
+            cart[existingItemIndex].quantity += 1;
+          } else {
+            // Add new item to cart
+            cart.push({
+              id: productId,
+              name: productName,
+              price: productPrice,
+              image: productImage,
+              quantity: 1
+            });
+          }
+          
+          // Save updated cart to localStorage
+          localStorage.setItem('cart', JSON.stringify(cart));
+          
+          // Update cart display
+          updateCartDisplay();
+          
+          // Show notification with View Cart button
+          showCartNotification(productName, productPrice, productImage);
+        };
+        
+        // Enhanced notification with View Cart button
+        function showCartNotification(productName, productPrice, productImage) {
+          const container = document.getElementById('notification-container');
+          const notificationId = 'notification-' + Date.now();
+          
+          const notification = document.createElement('div');
+          notification.className = `notification notification-success`;
+          notification.id = notificationId;
+          
+          notification.innerHTML = `
+            <div class="notification-header">
+              <div class="notification-icon">
+                <i class="bi bi-check-circle-fill text-success"></i>
+              </div>
+              <div class="notification-content">
+                <strong>Added to Cart!</strong>
+                <div class="small">${productName}</div>
+                <div class="small text-success fw-bold">PhP ${productPrice.toFixed(2)}</div>
+              </div>
+              <button class="notification-close" onclick="removeNotification('${notificationId}')">
+                <i class="bi bi-x"></i>
+              </button>
+            </div>
+            <div class="notification-actions">
+              <button class="btn btn-outline-secondary btn-sm btn-notification" onclick="removeNotification('${notificationId}')">
+                Continue Shopping
+              </button>
+              <button class="btn btn-success btn-sm btn-notification pulse" onclick="goToCart('${notificationId}')">
+                <i class="bi bi-cart4"></i> View My Cart
+              </button>
+            </div>
+          `;
+          
+          container.appendChild(notification);
+          
+          // Auto remove after 8 seconds (longer to give time to click)
+          setTimeout(() => {
+            removeNotification(notificationId);
+          }, 8000);
+        }
+        
+        // Function to remove notification
+        window.removeNotification = function(notificationId) {
+          const notification = document.getElementById(notificationId);
+          if (notification) {
+            notification.classList.add('hiding');
+            setTimeout(() => {
+              if (notification.parentNode) {
+                notification.parentNode.removeChild(notification);
+              }
+            }, 300);
+          }
+        };
+        
+        // Function to go to cart page
+        window.goToCart = function(notificationId) {
+          removeNotification(notificationId);
+          window.location.href = 'cart.html';
+        };
+        
+        // Check for cart updates from other tabs
+        window.addEventListener('storage', function(e) {
+          if (e.key === 'cart') {
+            updateCartDisplay();
+          }
+        });
+        
+        // Add pulse animation to cart button in navbar when items are added
+        const originalAddToCart = window.addToCart;
+        window.addToCart = function(...args) {
+          originalAddToCart(...args);
+          const cartBadge = document.getElementById('cart-count');
+          cartBadge.classList.add('pulse');
+          setTimeout(() => {
+            cartBadge.classList.remove('pulse');
+          }, 500);
+        };
+      });
+    </script>
+  </body>
+</html>
